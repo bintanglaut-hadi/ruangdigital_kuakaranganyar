@@ -277,7 +277,7 @@
         const data = await res.json();
         if (data.status === 'ok') {
           applyState(data);
-          setSyncStatus('Tersinkron (Google Sheets)');
+          setSyncStatus('Tersinkron (Database)');
         } else {
           setSyncStatus('Gagal memuat: ' + (data.message || 'Error'), true);
         }
