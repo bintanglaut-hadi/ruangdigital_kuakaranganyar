@@ -70,13 +70,7 @@
         <button id="lockToggle" type="button"
           class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-colors">
           <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          <span>Terkunci</span>
-        </button>
-
-        <button id="addAppHeaderBtn" type="button"
-          class="hidden inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Tambah Aplikasi</span>
+          <span>Lock</span>
         </button>
       </div>
     </div>
@@ -109,7 +103,7 @@
           </div>
           <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 min-w-[140px]">
             <p class="text-[11px] text-emerald-100 uppercase tracking-wider font-semibold">Status Menu</p>
-            <p id="statLockStatus" class="text-sm font-bold mt-0.5">Terkunci</p>
+            <p id="statLockStatus" class="text-sm font-bold mt-0.5">Lock</p>
           </div>
         </div>
       </div>
@@ -280,7 +274,6 @@
     async function postToCloud(payload) {
       setSyncStatus('Menyimpan ke Cloud...');
       try {
-        // Menggunakan text/plain agar bebas kendala CORS preflight di Google Apps Script
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -321,21 +314,18 @@
     // LOCK UI
     function updateLockUI() {
       const lockBtn = document.getElementById('lockToggle');
-      const addHeaderBtn = document.getElementById('addAppHeaderBtn');
       const resetBtn = document.getElementById('resetDefaultBtn');
-      document.getElementById('statLockStatus').textContent = isLocked ? 'Terkunci' : 'Terbuka';
+      document.getElementById('statLockStatus').textContent = isLocked ? 'Lock' : 'Unlock';
       document.getElementById('statAppCount').textContent = apps.length;
 
       if (isLocked) {
         lockBtn.className = 'inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-colors';
-        lockBtn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Terkunci</span>';
-        addHeaderBtn.classList.add('hidden');
+        lockBtn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Lock</span>';
         resetBtn.classList.add('hidden');
         resetBtn.classList.remove('inline-flex');
       } else {
         lockBtn.className = 'inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors';
-        lockBtn.innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Terbuka</span>';
-        addHeaderBtn.classList.remove('hidden');
+        lockBtn.innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Unlock</span>';
         resetBtn.classList.remove('hidden');
         resetBtn.classList.add('inline-flex');
       }
@@ -455,7 +445,6 @@
       appModal.classList.remove('hidden');
     };
     const closeModal = () => appModal.classList.add('hidden');
-    document.getElementById('addAppHeaderBtn').addEventListener('click', openAddModal);
     document.getElementById('closeModalBtn').addEventListener('click', closeModal);
     document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
 
