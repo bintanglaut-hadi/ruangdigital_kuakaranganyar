@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Aplikasi Digital - KUA Kec. Karanganyar</title>
+  <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/9/9a/Kementerian_Agama_new_logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] } } }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-image: radial-gradient(rgba(16, 185, 129, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .dark body {
+      background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+    }
+    .app-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .app-card:hover {
+      transform: scale(1.03);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-900 flex items-center justify-center p-1.5 shrink-0">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/9a/Kementerian_Agama_new_logo.png" alt="Logo Kemenag" class="w-full h-full object-contain" />
+        </div>
+        <div class="leading-tight truncate">
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight truncate">Portal Aplikasi Digital</h1>
+          <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400 truncate">KUA Kec. Karanganyar</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <div class="hidden md:flex flex-col items-end pr-3 mr-1 border-r border-slate-200 dark:border-slate-700 leading-tight">
+          <span id="clockTime" class="text-sm font-bold text-slate-800 dark:text-slate-100 tabular-nums">--:--:-- WIB</span>
+          <span id="clockDate" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Memuat tanggal...</span>
+        </div>
+
+        <button id="syncBtn" type="button" title="Sinkronkan dari Google Sheets"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <i id="syncIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+
+        <button id="themeToggle" type="button" title="Ganti Tema"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+
+        <button id="lockToggle" type="button"
+          class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-colors">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Terkunci</span>
+        </button>
+
+        <button id="addAppHeaderBtn" type="button"
+          class="hidden inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Tambah Aplikasi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+    <!-- WELCOME CARD -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-700 text-white p-6 sm:p-8 shadow-lg mb-8">
+      <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 pointer-events-none"></div>
+      <div class="absolute -right-4 -bottom-16 w-40 h-40 rounded-full bg-white/10 pointer-events-none"></div>
+      <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold tracking-wide uppercase mb-3">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            KUA Kec. Karanganyar
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+            Selamat Datang di Ruang Kerja Digital
+          </h2>
+          <p class="text-sm sm:text-base text-emerald-50/90 leading-relaxed">
+            Akses seluruh aplikasi layanan administrasi, persuratan, dan arsip digital dalam satu pintu yang tersinkronisasi di semua perangkat.
+          </p>
+        </div>
+
+        <div class="flex sm:flex-row md:flex-col gap-3 shrink-0">
+          <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 min-w-[140px]">
+            <p class="text-[11px] text-emerald-100 uppercase tracking-wider font-semibold">Aplikasi Aktif</p>
+            <p id="statAppCount" class="text-2xl font-extrabold tabular-nums">0</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 min-w-[140px]">
+            <p class="text-[11px] text-emerald-100 uppercase tracking-wider font-semibold">Status Menu</p>
+            <p id="statLockStatus" class="text-sm font-bold mt-0.5">Terkunci</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOLBAR -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3 flex-wrap">
+        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Menu Aplikasi</h3>
+        <span id="syncStatus" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+          Memuat data...
+        </span>
+        <button id="resetDefaultBtn" type="button"
+          class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Default</span>
+        </button>
+      </div>
+
+      <div class="relative w-full sm:w-72">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="searchInput" type="text" placeholder="Cari aplikasi..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all shadow-sm" />
+      </div>
+    </div>
+
+    <!-- GRID -->
+    <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <!-- EMPTY -->
+    <div id="emptyState" class="hidden text-center py-16 px-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-3">
+        <i data-lucide="search-x" class="w-7 h-7"></i>
+      </div>
+      <h4 class="text-base font-bold text-slate-800 dark:text-slate-100">Aplikasi tidak ditemukan</h4>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Coba kata kunci pencarian lain.</p>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <p>&copy; 2026 KUA Kec. Karanganyar</p>
+      <p class="font-semibold text-emerald-700 dark:text-emerald-400">Portal Digital KUA Karanganyar</p>
+    </div>
+  </footer>
+
+  <!-- MODAL -->
+  <div id="appModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-white">Tambah Aplikasi Baru</h3>
+        <button id="closeModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="appForm" class="p-6 space-y-4">
+        <input type="hidden" id="editAppId" />
+        <div>
+          <label for="appName" class="block text-xs font-semibold mb-1.5">Nama Aplikasi</label>
+          <input id="appName" type="text" required placeholder="Contoh: SIPEDA"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+        </div>
+        <div>
+          <label for="appDesc" class="block text-xs font-semibold mb-1.5">Deskripsi Singkat</label>
+          <textarea id="appDesc" rows="2" required placeholder="Contoh: Arsip Digital KUA"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-none"></textarea>
+        </div>
+        <div>
+          <label for="appUrl" class="block text-xs font-semibold mb-1.5">URL Aplikasi</label>
+          <input id="appUrl" type="url" required placeholder="https://..."
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+        </div>
+        <div>
+          <label for="appIconUrl" class="block text-xs font-semibold mb-1.5">URL Ikon Kustom <span class="font-normal text-slate-400">(opsional)</span></label>
+          <input id="appIconUrl" type="url" placeholder="https://.../icon.png"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-2">Warna Aksen</label>
+          <div id="colorPicker" class="flex items-center gap-2.5"></div>
+          <input type="hidden" id="appColor" value="emerald" />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Batal</button>
+          <button id="saveAppBtn" type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">Simpan ke Cloud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IFRAME VIEWER -->
+  <div id="iframeViewer" class="hidden fixed inset-0 z-50 flex flex-col bg-white dark:bg-slate-950">
+    <div class="h-14 px-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0 shadow-sm">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="closeIframeBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Kembali</span>
+        </button>
+        <h3 id="iframeTitle" class="text-sm font-bold truncate">Nama Aplikasi</h3>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="refreshIframeBtn" type="button" title="Muat Ulang" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+        <a id="openNewTabFromIframe" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Tab Baru</span>
+        </a>
+      </div>
+    </div>
+    <iframe id="appFrame" src="" class="flex-1 w-full border-0 bg-white dark:bg-slate-950" allowfullscreen></iframe>
+  </div>
+
+  <script>
+    // ===============================================================
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (akhiran /exec)
+    // ===============================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxfqE9ofiSuh6AyvqscTO-6_tJbJ2FfiUwtXlNhlUIR1xglncBRqTs9b7GySKeGD_U2uw/exec';
+
+    const COLOR_STYLES = {
+      emerald: { swatch: 'bg-emerald-500', soft: 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-900', btn: 'bg-emerald-600 hover:bg-emerald-700 text-white', ring: 'hover:border-emerald-400/70' },
+      blue:    { swatch: 'bg-blue-500',    soft: 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-900', btn: 'bg-blue-600 hover:bg-blue-700 text-white', ring: 'hover:border-blue-400/70' },
+      amber:   { swatch: 'bg-amber-500',   soft: 'bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-900', btn: 'bg-amber-500 hover:bg-amber-600 text-white', ring: 'hover:border-amber-400/70' },
+      purple:  { swatch: 'bg-purple-500',  soft: 'bg-purple-50 text-purple-600 border-purple-100 dark:bg-purple-950/60 dark:text-purple-400 dark:border-purple-900', btn: 'bg-purple-600 hover:bg-purple-700 text-white', ring: 'hover:border-purple-400/70' },
+      rose:    { swatch: 'bg-rose-500',    soft: 'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-900', btn: 'bg-rose-600 hover:bg-rose-700 text-white', ring: 'hover:border-rose-400/70' },
+    };
+
+    const CACHE_KEY = 'portal_kua_cloud_cache';
+    let apps = [];
+    let isLocked = true;
+    let searchQuery = '';
+
+    function setSyncStatus(text, isError = false) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = text;
+      el.className = isError
+        ? 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-400'
+        : 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400';
+    }
+
+    function applyState(data) {
+      apps = Array.isArray(data.apps) ? data.apps : [];
+      isLocked = data.settings ? Boolean(data.settings.isLocked) : true;
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ apps, settings: { isLocked } }));
+      updateLockUI();
+    }
+
+    async function fetchFromCloud() {
+      const icon = document.getElementById('syncIcon');
+      icon.classList.add('animate-spin');
+      setSyncStatus('Menyinkronkan...');
+      try {
+        const res = await fetch(API_URL, { method: 'GET' });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          applyState(data);
+          setSyncStatus('Tersinkron (Google Sheets)');
+        } else {
+          setSyncStatus('Gagal memuat: ' + (data.message || 'Error'), true);
+        }
+      } catch (err) {
+        setSyncStatus('Offline / API belum diatur', true);
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    async function postToCloud(payload) {
+      setSyncStatus('Menyimpan ke Cloud...');
+      try {
+        // Menggunakan text/plain agar bebas kendala CORS preflight di Google Apps Script
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          applyState(data);
+          setSyncStatus('Tersimpan & Tersinkron');
+        } else {
+          alert('Gagal menyimpan: ' + (data.message || 'Error'));
+          setSyncStatus('Gagal menyimpan', true);
+        }
+      } catch (err) {
+        alert('Koneksi ke Google Sheets gagal. Pastikan URL API_URL benar.');
+        setSyncStatus('Gagal menyimpan', true);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    // THEME
+    if (localStorage.getItem('portal_kua_theme') === 'dark') document.documentElement.classList.add('dark');
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const d = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('portal_kua_theme', d ? 'dark' : 'light');
+    });
+
+    // CLOCK
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clockTime').textContent = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).format(now).replace(/\./g, ':') + ' WIB';
+      document.getElementById('clockDate').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(now);
+    }
+
+    // LOCK UI
+    function updateLockUI() {
+      const lockBtn = document.getElementById('lockToggle');
+      const addHeaderBtn = document.getElementById('addAppHeaderBtn');
+      const resetBtn = document.getElementById('resetDefaultBtn');
+      document.getElementById('statLockStatus').textContent = isLocked ? 'Terkunci' : 'Terbuka';
+      document.getElementById('statAppCount').textContent = apps.length;
+
+      if (isLocked) {
+        lockBtn.className = 'inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-colors';
+        lockBtn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Terkunci</span>';
+        addHeaderBtn.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        resetBtn.classList.remove('inline-flex');
+      } else {
+        lockBtn.className = 'inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors';
+        lockBtn.innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Terbuka</span>';
+        addHeaderBtn.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+        resetBtn.classList.add('inline-flex');
+      }
+      renderApps();
+    }
+
+    document.getElementById('lockToggle').addEventListener('click', () => {
+      postToCloud({ action: 'setLock', isLocked: !isLocked });
+    });
+
+    document.getElementById('syncBtn').addEventListener('click', fetchFromCloud);
+
+    // COLOR PICKER
+    function renderColorPicker(selected) {
+      document.getElementById('colorPicker').innerHTML = Object.keys(COLOR_STYLES).map(c =>
+        `<button type="button" onclick="selectColor('${c}')" class="w-8 h-8 rounded-full ${COLOR_STYLES[c].swatch} transition-transform ${c === selected ? 'ring-2 ring-offset-2 ring-slate-800 dark:ring-white scale-110' : 'opacity-75 hover:opacity-100'}"></button>`
+      ).join('');
+      document.getElementById('appColor').value = selected;
+    }
+    window.selectColor = (c) => renderColorPicker(c);
+
+    // RENDER GRID
+    function renderApps() {
+      const grid = document.getElementById('appsGrid');
+      const empty = document.getElementById('emptyState');
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = apps.filter(a => a.name.toLowerCase().includes(q) || (a.desc || '').toLowerCase().includes(q));
+
+      if (filtered.length === 0 && isLocked) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+      empty.classList.add('hidden');
+
+      let html = filtered.map(app => {
+        const st = COLOR_STYLES[app.color] || COLOR_STYLES.emerald;
+        const safeId = escapeHtml(app.id);
+        const safeName = escapeHtml(app.name);
+        const safeDesc = escapeHtml(app.desc);
+        const safeUrl = escapeHtml(app.url);
+        const safeIconUrl = escapeHtml(app.iconUrl || '');
+        const fallback = app.icon || 'layout-grid';
+
+        const iconHtml = safeIconUrl
+          ? `<img src="${safeIconUrl}" alt="${safeName}" class="w-8 h-8 object-contain" onerror="this.onerror=null;this.parentElement.innerHTML='<i data-lucide=\\'${fallback}\\' class=\\'w-6 h-6\\'></i>';lucide.createIcons();" />`
+          : `<i data-lucide="${fallback}" class="w-6 h-6"></i>`;
+
+        const adminBtns = !isLocked ? `
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="openEditModal('${safeId}', event)" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+            <button type="button" onclick="deleteApp('${safeId}', event)" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>` : '';
+
+        return `
+          <div onclick="openAppIframe('${safeId}')" class="app-card cursor-pointer bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 ${st.ring} rounded-2xl p-6 shadow-sm hover:shadow-xl flex flex-col h-full">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="w-12 h-12 rounded-xl border ${st.soft} flex items-center justify-center shrink-0 overflow-hidden">${iconHtml}</div>
+              ${adminBtns}
+            </div>
+            <div class="mb-5">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight mb-1.5">${safeName}</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">${safeDesc}</p>
+            </div>
+            <div class="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <button type="button" onclick="openAppIframe('${safeId}'); event.stopPropagation();" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold ${st.btn} shadow-sm">
+                <span>Buka</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Buka di Tab Baru"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Tab Baru</span>
+              </a>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (!isLocked) {
+        html += `
+          <button type="button" onclick="openAddModal()" class="app-card min-h-[210px] rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 bg-white/50 dark:bg-slate-900/40 p-6 flex flex-col items-center justify-center gap-2 text-slate-500 hover:text-emerald-600">
+            <div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="plus" class="w-6 h-6"></i></div>
+            <span class="text-sm font-bold">Tambah Aplikasi Baru</span>
+          </button>`;
+      }
+
+      grid.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderApps(); });
+
+    // MODAL
+    const appModal = document.getElementById('appModal');
+    window.openAddModal = () => {
+      if (isLocked) return;
+      document.getElementById('modalTitle').textContent = 'Tambah Aplikasi Baru';
+      document.getElementById('editAppId').value = '';
+      document.getElementById('appName').value = '';
+      document.getElementById('appDesc').value = '';
+      document.getElementById('appUrl').value = '';
+      document.getElementById('appIconUrl').value = '';
+      renderColorPicker('emerald');
+      appModal.classList.remove('hidden');
+    };
+    window.openEditModal = (id, e) => {
+      if (e) e.stopPropagation();
+      if (isLocked) return;
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      document.getElementById('modalTitle').textContent = 'Edit Aplikasi';
+      document.getElementById('editAppId').value = app.id;
+      document.getElementById('appName').value = app.name;
+      document.getElementById('appDesc').value = app.desc;
+      document.getElementById('appUrl').value = app.url;
+      document.getElementById('appIconUrl').value = app.iconUrl || '';
+      renderColorPicker(app.color || 'emerald');
+      appModal.classList.remove('hidden');
+    };
+    const closeModal = () => appModal.classList.add('hidden');
+    document.getElementById('addAppHeaderBtn').addEventListener('click', openAddModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+    document.getElementById('appForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isLocked) return;
+      const editId = document.getElementById('editAppId').value;
+      const existing = editId ? apps.find(a => a.id === editId) : null;
+      const app = {
+        id: editId || 'app-' + Date.now(),
+        name: document.getElementById('appName').value.trim(),
+        desc: document.getElementById('appDesc').value.trim(),
+        url: document.getElementById('appUrl').value.trim(),
+        iconUrl: document.getElementById('appIconUrl').value.trim(),
+        color: document.getElementById('appColor').value,
+        icon: existing ? existing.icon : 'globe',
+      };
+      closeModal();
+      await postToCloud({ action: 'saveApp', app });
+    });
+
+    window.deleteApp = (id, e) => {
+      if (e) e.stopPropagation();
+      if (isLocked) return;
+      const app = apps.find(a => a.id === id);
+      if (app && confirm(`Hapus "${app.name}" dari semua perangkat?`)) {
+        postToCloud({ action: 'deleteApp', id });
+      }
+    };
+
+    document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+      if (!isLocked && confirm('Kembalikan daftar aplikasi ke default di Google Sheets?')) {
+        postToCloud({ action: 'resetDefault' });
+      }
+    });
+
+    // IFRAME
+    const iframeViewer = document.getElementById('iframeViewer');
+    const appFrame = document.getElementById('appFrame');
+    let currentUrl = '';
+    window.openAppIframe = (id) => {
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      currentUrl = app.url;
+      document.getElementById('iframeTitle').textContent = app.name;
+      document.getElementById('openNewTabFromIframe').href = app.url;
+      appFrame.src = app.url;
+      iframeViewer.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    };
+    document.getElementById('closeIframeBtn').addEventListener('click', () => {
+      iframeViewer.classList.add('hidden');
+      appFrame.src = '';
+      document.body.classList.remove('overflow-hidden');
+    });
+    document.getElementById('refreshIframeBtn').addEventListener('click', () => {
+      if (currentUrl) appFrame.src = currentUrl;
+    });
+
+    // INIT: Muat cache cepat lalu sinkron ke Google Sheets
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Array.isArray(cached.apps)) applyState(cached);
+    } catch (e) {}
+    updateClock();
+    setInterval(updateClock, 1000);
+    fetchFromCloud();
+  </script>
+</body>
+</html>
