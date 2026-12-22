@@ -50,8 +50,8 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap justify-end">
-        <div class="hidden md:flex flex-col items-end pr-3 mr-1 border-r border-slate-200 dark:border-slate-700 leading-tight">
+      <div class="flex items-center gap-2.5 flex-wrap justify-end">
+        <div class="hidden md:flex flex-col items-end pr-3 mr-0.5 border-r border-slate-200 dark:border-slate-700 leading-tight">
           <span id="clockTime" class="text-sm font-bold text-slate-800 dark:text-slate-100 tabular-nums">--:--:-- WIB</span>
           <span id="clockDate" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Memuat tanggal...</span>
         </div>
@@ -67,10 +67,15 @@
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
         </button>
 
-        <button id="lockToggle" type="button"
-          class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-colors">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          <span>Lock</span>
+        <!-- SAKLAR TOGGLE LOCK / UNLOCK -->
+        <button id="lockToggle" type="button" role="switch" aria-checked="false" title="Ubah status Lock / Unlock"
+          class="relative inline-flex items-center h-9 w-[96px] rounded-full bg-red-600 p-1 shadow-inner transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:focus:ring-offset-slate-900">
+          <span id="lockLabel" class="absolute inset-0 flex items-center justify-end pr-3 text-[11px] font-bold text-white tracking-wide uppercase pointer-events-none select-none transition-all duration-300">
+            Lock
+          </span>
+          <span id="lockKnob" class="relative z-10 inline-flex items-center justify-center w-7 h-7 rounded-full bg-white shadow-md transform translate-x-0 transition-transform duration-300">
+            <i id="lockKnobIcon" data-lucide="lock" class="w-3.5 h-3.5 text-red-600"></i>
+          </span>
         </button>
       </div>
     </div>
@@ -195,7 +200,7 @@
     </div>
   </div>
 
-  <!-- IFRAME VIEWER -->
+  <!-- IFRAME VIEWER + LOADING OVERLAY -->
   <div id="iframeViewer" class="hidden fixed inset-0 z-50 flex flex-col bg-white dark:bg-slate-950">
     <div class="h-14 px-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0 shadow-sm">
       <div class="flex items-center gap-3 min-w-0">
@@ -214,13 +219,25 @@
         </a>
       </div>
     </div>
-    <iframe id="appFrame" src="" class="flex-1 w-full border-0 bg-white dark:bg-slate-950" allowfullscreen></iframe>
+
+    <!-- Wrapper relatif agar overlay loading menumpuk rapi di atas iframe -->
+    <div class="relative flex-1 w-full bg-slate-50 dark:bg-slate-950">
+      <div id="iframeLoader" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-slate-950 transition-opacity duration-300">
+        <div class="relative w-14 h-14">
+          <div class="absolute inset-0 rounded-full border-4 border-emerald-200 dark:border-emerald-900"></div>
+          <div class="absolute inset-0 rounded-full border-4 border-emerald-600 border-t-transparent animate-spin"></div>
+        </div>
+        <div class="text-center">
+          <p id="iframeLoaderText" class="text-sm font-bold text-slate-800 dark:text-slate-100">Memuat aplikasi...</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mohon tunggu sebentar</p>
+        </div>
+      </div>
+
+      <iframe id="appFrame" src="" class="w-full h-full border-0 bg-white dark:bg-slate-950" allowfullscreen></iframe>
+    </div>
   </div>
 
   <script>
-    // ===============================================================
-    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (akhiran /exec)
-    // ===============================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbxfqE9ofiSuh6AyvqscTO-6_tJbJ2FfiUwtXlNhlUIR1xglncBRqTs9b7GySKeGD_U2uw/exec';
 
     const COLOR_STYLES = {
@@ -311,21 +328,34 @@
       document.getElementById('clockDate').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(now);
     }
 
-    // LOCK UI
+    // LOCK / UNLOCK SAKLAR UI
     function updateLockUI() {
       const lockBtn = document.getElementById('lockToggle');
+      const lockKnob = document.getElementById('lockKnob');
+      const lockLabel = document.getElementById('lockLabel');
       const resetBtn = document.getElementById('resetDefaultBtn');
+
       document.getElementById('statLockStatus').textContent = isLocked ? 'Lock' : 'Unlock';
       document.getElementById('statAppCount').textContent = apps.length;
 
       if (isLocked) {
-        lockBtn.className = 'inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-colors';
-        lockBtn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Lock</span>';
+        // Posisi Kiri (Merah - Lock)
+        lockBtn.setAttribute('aria-checked', 'false');
+        lockBtn.className = 'relative inline-flex items-center h-9 w-[96px] rounded-full bg-red-600 p-1 shadow-inner transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:focus:ring-offset-slate-900';
+        lockKnob.className = 'relative z-10 inline-flex items-center justify-center w-7 h-7 rounded-full bg-white shadow-md transform translate-x-0 transition-transform duration-300';
+        lockKnob.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5 text-red-600"></i>';
+        lockLabel.className = 'absolute inset-0 flex items-center justify-end pr-3.5 text-[11px] font-bold text-white tracking-wide uppercase pointer-events-none select-none';
+        lockLabel.textContent = 'Lock';
         resetBtn.classList.add('hidden');
         resetBtn.classList.remove('inline-flex');
       } else {
-        lockBtn.className = 'inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors';
-        lockBtn.innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5"></i><span>Unlock</span>';
+        // Posisi Kanan (Hijau - Unlock)
+        lockBtn.setAttribute('aria-checked', 'true');
+        lockBtn.className = 'relative inline-flex items-center h-9 w-[96px] rounded-full bg-emerald-600 p-1 shadow-inner transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 dark:focus:ring-offset-slate-900';
+        lockKnob.className = 'relative z-10 inline-flex items-center justify-center w-7 h-7 rounded-full bg-white shadow-md transform translate-x-[60px] transition-transform duration-300';
+        lockKnob.innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5 text-emerald-600"></i>';
+        lockLabel.className = 'absolute inset-0 flex items-center justify-start pl-3 text-[11px] font-bold text-white tracking-wide uppercase pointer-events-none select-none';
+        lockLabel.textContent = 'Unlock';
         resetBtn.classList.remove('hidden');
         resetBtn.classList.add('inline-flex');
       }
@@ -481,30 +511,56 @@
       }
     });
 
-    // IFRAME
+    // IFRAME + LOADER
     const iframeViewer = document.getElementById('iframeViewer');
     const appFrame = document.getElementById('appFrame');
+    const iframeLoader = document.getElementById('iframeLoader');
+    const iframeLoaderText = document.getElementById('iframeLoaderText');
     let currentUrl = '';
+
+    function showIframeLoader(appName) {
+      iframeLoaderText.textContent = appName ? `Memuat ${appName}...` : 'Memuat aplikasi...';
+      iframeLoader.classList.remove('hidden');
+    }
+
+    function hideIframeLoader() {
+      iframeLoader.classList.add('hidden');
+    }
+
+    appFrame.addEventListener('load', () => {
+      // Abaikan event load kosong saat iframe ditutup
+      if (appFrame.getAttribute('src')) {
+        hideIframeLoader();
+      }
+    });
+
     window.openAppIframe = (id) => {
       const app = apps.find(a => a.id === id);
       if (!app) return;
       currentUrl = app.url;
       document.getElementById('iframeTitle').textContent = app.name;
       document.getElementById('openNewTabFromIframe').href = app.url;
+      showIframeLoader(app.name);
       appFrame.src = app.url;
       iframeViewer.classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
     };
+
     document.getElementById('closeIframeBtn').addEventListener('click', () => {
       iframeViewer.classList.add('hidden');
       appFrame.src = '';
+      hideIframeLoader();
       document.body.classList.remove('overflow-hidden');
     });
+
     document.getElementById('refreshIframeBtn').addEventListener('click', () => {
-      if (currentUrl) appFrame.src = currentUrl;
+      if (currentUrl) {
+        showIframeLoader(document.getElementById('iframeTitle').textContent);
+        appFrame.src = currentUrl;
+      }
     });
 
-    // INIT: Muat cache cepat lalu sinkron ke Google Sheets
+    // INIT
     try {
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
       if (cached && Array.isArray(cached.apps)) applyState(cached);
